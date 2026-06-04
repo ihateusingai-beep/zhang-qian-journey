@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>張騫出使西域 - 電子教學系統</title>
+<style>
+:root {
+  --green: #4CAF50;
+  --blue: #2196F3;
+  --orange: #FF9800;
+  --gold: #FFD700;
+  --silver: #C0C0C0;
+  --bronze: #CD7F32;
+  --bg: #f5f0e8;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Microsoft JhengHei', sans-serif; background: var(--bg); min-height: 100vh; overflow-x: hidden; }
+
+/* Pages */
+.page { display: none; min-height: 100vh; padding: 20px; }
+.page.active { display: flex; flex-direction: column; align-items: center; }
+
+/* Home */
+#home { justify-content: center; background: linear-gradient(135deg, #f9e4b7 0%, #f5e6c8 100%); }
+.home-card { background: #fff; border-radius: 24px; padding: 40px; max-width: 500px; width: 100%; text-align: center; box-shadow: 0 8px 32px rgba(0,0,0,0.15); }
+.home-title { font-size: 2.5em; color: var(--blue); margin-bottom: 10px; }
+.home-sub { font-size: 1.2em; color: #666; margin-bottom: 30px; }
+.avatar-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 24px; }
+.avatar-btn { font-size: 2.5em; background: #f0f0f0; border: 4px solid #ddd; border-radius: 16px; padding: 12px; cursor: pointer; transition: all 0.2s; }
+.avatar-btn:hover, .avatar-btn.selected { border-color: var(--blue); background: #e3f2fd; transform: scale(1.1); }
+.name-input { width: 100%; padding: 16px; font-size: 1.3em; border: 3px solid #ddd; border-radius: 12px; margin-bottom: 20px; text-align: center; }
+.start-btn { background: var(--green); color: #fff; border: none; padding: 20px 60px; font-size: 1.5em; border-radius: 16px; cursor: pointer; width: 100%; transition: transform 0.2s; }
+.start-btn:hover { transform: scale(1.05); background: #45a049; }
+
+/* Slides */
+#slides { background: linear-gradient(180deg, #1a237e 0%, #0d47a1 100%); }
+.slide-content { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%; max-width: 800px; text-align: center; color: #fff; }
+.slide-title { font-size: 3em; margin-bottom: 20px; text-shadow: 2px 2px 8px rgba(0,0,0,0.5); }
+.slide-body { font-size: 1.8em; line-height: 1.6; max-width: 700px; }
+.slide-img { font-size: 5em; margin: 20px 0; }
+.slide-nav { display: flex; gap: 16px; margin-top: 30px; }
+.nav-btn { background: rgba(255,255,255,0.2); border: 2px solid #fff; color: #fff; padding: 14px 28px; font-size: 1.2em; border-radius: 12px; cursor: pointer; }
+.nav-btn:hover { background: rgba(255,255,255,0.4); }
+.nav-btn.disabled { opacity: 0.3; cursor: not-allowed; }
+.progress-bar { width: 100%; max-width: 600px; height: 12px; background: rgba(255,255,255,0.2); border-radius: 6px; margin-top: 20px; overflow: hidden; }
+.progress-fill { height: 100%; background: var(--gold); transition: width 0.4s; }
+
+/* Games */
+.game-area { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%; max-width: 800px; }
+.game-title { font-size: 2em; color: #333; margin-bottom: 20px; text-align: center; }
+.drop-zone { width: 280px; height: 120px; border: 4px dashed #aaa; border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 1.4em; color: #888; margin: 10px; }
+.drop-zone.highlight { border-color: var(--blue); background: #e3f2fd; }
+.items-row { display: flex; flex-wrap: wrap; gap: 16px; justify-content: center; margin: 20px 0; }
+.drag-item { font-size: 2.5em; background: #fff; padding: 16px 24px; border-radius: 16px; box-shadow: 0 4px 12px rgba(0,0,0,0.15); cursor: grab; user-select: none; transition: transform 0.2s; }
+.drag-item:hover { transform: scale(1.1); }
+.drag-item.dragging { opacity: 0.5; }
+.drop-zone.correct { border-color: var(--green); background: #e8f5e9; animation: pulse 0.5s; }
+.drop-zone.wrong { animation: shake 0.5s; }
+
+/* Memory cards */
+.memory-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; max-width: 500px; }
+.memory-card { width: 100px; height: 100px; background: var(--blue); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 2.5em; cursor: pointer; transition: transform 0.3s; color: #fff; }
+.memory-card.flipped { background: #fff; color: #333; border: 3px solid var(--blue); }
+.memory-card.matched { background: var(--green); pointer-events: none; }
+
+/* Quiz */
+#quiz { background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%); }
+.quiz-card { background: #fff; border-radius: 24px; padding: 40px; max-width: 600px; width: 100%; text-align: center; box-shadow: 0 8px 32px rgba(0,0,0,0.12); }
+.quiz-progress { font-size: 1.2em; color: #666; margin-bottom: 20px; }
+.quiz-question { font-size: 2em; color: #333; margin-bottom: 30px; }
+.quiz-options { display: flex; flex-direction: column; gap: 16px; }
+.quiz-opt { padding: 20px; font-size: 1.5em; background: #f5f5f5; border: 3px solid #ddd; border-radius: 16px; cursor: pointer; transition: all 0.2s; }
+.quiz-opt:hover { background: #e3f2fd; border-color: var(--blue); transform: scale(1.03); }
+.quiz-opt.correct { background: #e8f5e9; border-color: var(--green); }
+.quiz-opt.wrong { background: #ffebee; border-color: #f44336; animation: shake 0.5s; }
+
+/* Dashboard */
+#dashboard { background: linear-gradient(135deg, #fff9c4 0%, #fff59d 100%); justify-content: center; }
+.dash-card { background: #fff; border-radius: 24px; padding: 40px; max-width: 550px; width: 100%; text-align: center; box-shadow: 0 8px 32px rgba(0,0,0,0.15); }
+.dash-name { font-size: 2.5em; color: var(--blue); margin-bottom: 10px; }
+.dash-score { font-size: 5em; font-weight: bold; color: var(--gold); margin: 20px 0; }
+.dash-stars { font-size: 3em; margin-bottom: 20px; }
+.dash-cert { font-size: 1.8em; color: #666; margin-bottom: 10px; }
+.cert-title { font-size: 1.5em; color: var(--blue); margin-bottom: 20px; }
+.dash-btns { display: flex; gap: 16px; margin-top: 30px; justify-content: center; flex-wrap: wrap; }
+.dash-btn { padding: 16px 32px; font-size: 1.3em; border: none; border-radius: 12px; cursor: pointer; color: #fff; }
+.btn-print { background: var(--green); }
+.btn-retry { background: var(--blue); }
+
+/* Confetti */
+.confetti { position: fixed; top: -10px; width: 12px; height: 12px; border-radius: 2px; animation: fall 3s linear forwards; pointer-events: none; z-index: 9999; }
+@keyframes fall { to { transform: translateY(100vh) rotate(720deg); opacity: 0; } }
+@keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-8px)} 75%{transform:translateX(8px)} }
+@keyframes pulse { 0%{transform:scale(1)} 50%{transform:scale(1.05)} 100%{transform:scale(1)} }
+
+/* Toast */
+.toast { position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%); background: #333; color: #fff; padding: 16px 32px; border-radius: 12px; font-size: 1.3em; z-index: 9998; animation: toastIn 0.3s; }
+@keyframes toastIn { from{transform:translateX(-50%) translateY(20px);opacity:0} to{transform:translateX(-50%) translateY(0);opacity:1} }
+
+/* TTS button */
+.tts-btn { position: fixed; bottom: 20px; right: 20px; width: 60px; height: 60px; background: var(--blue); border-radius: 50%; border: none; color: #fff; font-size: 1.5em; cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,0.2); z-index: 100; }
+.tts-btn:hover { transform: scale(1.1); }
+
+/* Route game */
+.route-map { position: relative; width: 100%; max-width: 600px; height: 300px; background: #e8d5a3; border-radius: 16px; margin: 20px 0; }
+.route-city { position: absolute; font-size: 2em; cursor: pointer; transition: transform 0.2s; }
+.route-city:hover { transform: scale(1.2); }
+.route-city.visited { filter: sepia(0.5) hue-rotate(80deg); }
+
+/* Item table for slides */
+.item-table { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin: 20px 0; }
+.item-cell { background: rgba(255,255,255,0.15); border-radius: 12px; padding: 16px; text-align: center; }
+.item-cell .emoji { font-size: 2.5em; }
+.item-cell .label { font-size: 1.1em; color: #fff; margin-top: 8px; }
+</style>
+</head>
+<body>
+
+<!-- HOME -->
+<div id="home" class="page active">
+  <div class="home-card">
+    <div class="slide-img">🐪</div>
+    <h1 class="home-title">張騫出使西域</h1>
+    <p class="home-sub">跟張騫一起走絲綢之路！</p>
+    <input type="text" class="name-input" id="studentName" placeholder="輸入你的名字" maxlength="20">
+    <p style="color:#888;margin-bottom:12px;font-size:1.1em;">或者選擇頭像：</p>
+    <div class="avatar-grid">
+      <button class="avatar-btn" data-avatar="🧒">🧒</button>
+      <button class="avatar-btn" data-avatar="👧">👧</button>
+      <button class="avatar-btn" data-avatar="🧒">🧒</button>
+      <button class="avatar-btn" data-avatar="👦">👦</button>
+      <button class="avatar-btn" data-avatar="🐴">🐴</button>
+      <button class="avatar-btn" data-avatar="🐪">🐪</button>
+      <button class="avatar-btn" data-avatar="🌟">🌟</button>
+      <button class="avatar-btn" data-avatar="🚀">🚀</button>
+    </div>
+    <button class="start-btn" onclick="startLearning()">開始學習 🚀</button>
+    <div style="margin-top:20px">
+      <button class="nav-btn" style="background:var(--blue);border:none;color:#fff;" onclick="selectGroup('low')">🌟 長安小使者</button>
+      <button class="nav-btn" style="background:var(--green);border:none;color:#fff;" onclick="selectGroup('high')">🌟 絲路小先鋒</button>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDES -->
+<div id="slides" class="page">
+  <div class="slide-content" id="slideContent"></div>
+  <div class="progress-bar"><div class="progress-fill" id="slideProgress"></div></div>
+  <div class="slide-nav">
+    <button class="nav-btn" id="slidePrev" onclick="prevSlide()">⬅️ 上一頁</button>
+    <button class="nav-btn" id="slideNext" onclick="nextSlide()">下一頁 ➡️</button>
+    <button class="nav-btn" id="slideExit" onclick="goTo('games')" style="background:#ff9800;border:none;">離開去遊戲 🎮</button>
+  </div>
+</div>
+
+<!-- GAMES -->
+<div id="games" class="page">
+  <div class="game-area">
+    <h2 class="game-title" id="gameTitle">🎮 選擇遊戲</h2>
+    <div style="display:flex;gap:20px;flex-wrap:wrap;justify-content:center;">
+      <button class="nav-btn" style="font-size:1.3em;padding:20px 40px;background:var(--green);border:none;color:#fff;border-radius:16px;" onclick="startGame('sort')">🗂️ 物品分類</button>
+      <button class="nav-btn" style="font-size:1.3em;padding:20px 40px;background:var(--blue);border:none;color:#fff;border-radius:16px;" onclick="startGame('memory')">🃏 記憶配對</button>
+      <button class="nav-btn" style="font-size:1.3em;padding:20px 40px;background:var(--orange);border:none;color:#fff;border-radius:16px;" onclick="startGame('route')">🗺️ 絲路之旅</button>
+    </div>
+    <button class="nav-btn" style="margin-top:40px;font-size:1.2em;background:#9c27b0;border:none;color:#fff;" onclick="goTo('quiz')">📝 去測驗</button>
+    <button class="nav-btn" style="font-size:1.2em;background:#607d8b;border:none;color:#fff;" onclick="goTo('home')">🏠 回家</button>
+  </div>
+</div>
+
+<!-- SORT GAME -->
+<div id="sortGame" class="page" style="background:linear-gradient(135deg,#e3f2fd,#bbdefb);">
+  <div class="game-area">
+    <h2 class="game-title">🗂️ 幫商隊整理行李！</h2>
+    <p style="font-size:1.2em;color:#555;margin-bottom:20px;">把物品拖到正確的籃子</p>
+    <div style="display:flex;gap:30px;margin-bottom:30px;">
+      <div class="drop-zone" id="dropChina" ondrop="drop(event,'china')" ondragover="allowDrop(event)" ondragenter="enterDrop(event)" ondragleave="leaveDrop(event)">🇨🇳 中國</div>
+      <div class="drop-zone" id="dropWest" ondrop="drop(event,'west')" ondragover="allowDrop(event)" ondragenter="enterDrop(event)" ondragleave="leaveDrop(event)">🌏 西域</div>
+    </div>
+    <div class="items-row" id="sortItems"></div>
+    <button class="nav-btn" style="background:#607d8b;border:none;color:#fff;margin-top:20px;" onclick="goTo('games')">⬅️ 返回</button>
+  </div>
+</div>
+
+<!-- MEMORY GAME -->
+<div id="memoryGame" class="page" style="background:linear-gradient(135deg,#f3e5f5,#e1bee7);">
+  <div class="game-area">
+    <h2 class="game-title">🃏 記憶配對卡</h2>
+    <p style="font-size:1.2em;color:#555;margin-bottom:20px;">找出物品和來源地的配對</p>
+    <div class="memory-grid" id="memoryBoard"></div>
+    <div style="margin-top:20px;font-size:1.3em;">配對次數：<span id="memoryMoves">0</span></div>
+    <button class="nav-btn" style="background:#607d8b;border:none;color:#fff;margin-top:20px;" onclick="goTo('games')">⬅️ 返回</button>
+  </div>
+</div>
+
+<!-- ROUTE GAME -->
+<div id="routeGame" class="page" style="background:linear-gradient(135deg,#fff3e0,#ffccbc);">
+  <div class="game-area">
+    <h2 class="game-title">🗺️ 絲路之旅</h2>
+    <p style="font-size:1.2em;color:#555;margin-bottom:10px;">點擊城市收集物品！</p>
+    <div class="route-map" id="routeMap"></div>
+    <p style="font-size:1.3em;">收集：<span id="routeCollected"></span></p>
+    <button class="nav-btn" style="background:#607d8b;border:none;color:#fff;margin-top:20px;" onclick="goTo('games')">⬅️ 返回</button>
+  </div>
+</div>
+
+<!-- QUIZ -->
+<div id="quiz" class="page">
+  <div class="quiz-card">
+    <div class="quiz-progress" id="quizProgress">題目 1/5</div>
+    <div class="quiz-question" id="quizQuestion"></div>
+    <div class="quiz-options" id="quizOptions"></div>
+  </div>
+</div>
+
+<!-- DASHBOARD -->
+<div id="dashboard" class="page">
+  <div class="dash-card">
+    <div class="slide-img" id="dashAvatar">🧒</div>
+    <h2 class="dash-name" id="dashName"></h2>
+    <div class="dash-score" id="dashScore"></div>
+    <div class="dash-stars" id="dashStars"></div>
+    <div class="cert-title" id="certTitle"></div>
+    <p class="dash-cert" id="dashCert"></p>
+    <div class="dash-btns">
+      <button class="dash-btn btn-print" onclick="printCert()">🖨️ 打印證書</button>
+      <button class="dash-btn btn-retry" onclick="goTo('home')">🔄 再玩一次</button>
+    </div>
+  </div>
+</div>
+
+<button class="tts-btn" onclick="speakCurrent()" title="🔊 朗讀">🔊</button>
+
+<script>
+// ========== STATE ==========
+let state = {
+  name: '',
+  avatar: '🧒',
+  group: 'low', // 'low' or 'high'
+  currentSlide: 0,
+  score: 0,
+  quizIndex: 0
+};
+
+// ========== SLIDE DATA ==========
+const slides = [
+  { emoji: '🐪', title: '張騫出使西域', body: '二千年前，有個勇敢的人叫張騫，他要去很遠很遠的西域！' },
+  { emoji: '👑', title: '漢武帝的命令', body: '皇帝派張騫去找月氏國，希望一起打敗敵人。張騫說：「我一定完成任務！」' },
+  { emoji: '🏔️', title: '離開長安', body: '張騫騎著駱駝，帶著手下出發了。他們要穿過高山和沙漠，才能到達西域。' },
+  { emoji: '🏜️', title: '沙漠之旅', body: '沙漠很大，沒有水，也沒有食物。張騫鼓勵大家：「繼續走，西域就在前面！」' },
+  { emoji: '🍇', title: '西域傳入中國 🇹🇼', body: '張騫帶回了葡萄、馬、石榴、大蒜、黃瓜、香菜，讓中國人品嚐新食物！' },
+  { emoji: '🍇', title: '葡萄 🍇', body: '甜甜的葡萄，第一次來到中國！可以做酒，可以當水果吃。' },
+  { emoji: '🐴', title: '西域的馬 🐴', body: '西域的馬又高又壯，比中國的馬跑得更快！軍隊用它們打仗。' },
+  { emoji: '🧵', title: '中國傳到西域 🌏', body: '張騫也把中國的絲綢、茶葉、瓷器、鐵器帶到西域，外國人很喜歡！' },
+  { emoji: '🧵', title: '絲綢 🧵', body: '又滑又亮的絲綢，外國人從來沒見過。他們用很多黃金來買！' },
+  { emoji: '🍵', title: '茶葉 🍵', body: '中國的茶葉清香好喝，外國人喝了都說：「太好喝了！」' },
+  { emoji: '🏺', title: '瓷器 🏺', body: '美麗的瓷器又白又滑，外國人把它當寶貝收藏。' },
+  { emoji: '🎯', title: '張騫的勇氣', body: '張騫走了13年，經歷很多困難，但從不放棄。他是最早走絲綢之路的中國人！' },
+  { emoji: '🌍', title: '絲綢之路', body: '因為張騫，中外開始做貿易。外國得到絲綢，中国得到水果。這條路叫做絲綢之路！' },
+  { emoji: '🏆', title: '認識了多少？', body: '🍇葡萄 🐴馬 🧵絲綢 🍵茶葉 🏺瓷器 — 張騫帶回的東西改變了大家的生活！' },
+  { emoji: '🎉', title: '恭喜完成！', body: '你學會了張騫出使西域的故事！準備好去測驗了嗎？' }
+];
+
+// ========== ITEMS ==========
+const chinaItems = ['🧵絲綢','🍵茶葉','🍑桃子','🏺瓷器','🔨鐵器'];
+const westItems = ['🍇葡萄','🐴馬','🌰石榴','🧄大蒜','🥒黃瓜','🌿香菜'];
+
+// ========== QUIZ DATA ==========
+const quizLow = [
+  { q: '這是什麼水果？🍇', opts: ['葡萄','蘋果','香蕉'], ans: 0 },
+  { q: '絲綢是從哪裡來的？', opts: ['中國','西域','日本'], ans: 0 },
+  { q: '張騫騎什麼動物？', opts: ['🐪駱駝','🐴馬','🐂牛'], ans: 0 },
+  { q: '葡萄是從哪裡傳來的？', opts: ['西域','中國','歐洲'], ans: 0 },
+  { q: '絲綢是用什麼做的？', opts: ['蠶寶寶','棉花','羊毛'], ans: 0 }
+];
+const quizHigh = [
+  { q: '🍇是從哪裡傳到中國的？', opts: ['西域','歐洲','非洲'], ans: 0 },
+  { q: '什麼是從中國傳到西域的？', opts: ['絲綢','葡萄','馬'], ans: 0 },
+  { q: '張騫出使西域大約走了多少年？', opts: ['13年','5年','20年'], ans: 0 },
+  { q: '茶葉是怎麼傳到西域的？', opts: ['商隊帶過去','自己生長','外國送來'], ans: 0 },
+  { q: '絲綢之路上中國主要出口什麼？', opts: ['絲綢和瓷器','水果和蔬菜','金屬和石頭'], ans: 0 }
+];
+
+// ========== NAVIGATION ==========
+function goTo(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+// ========== HOME ==========
+document.querySelectorAll('.avatar-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.avatar-btn').forEach(b => b.classList.remove('selected'));
+    btn.classList.add('selected');
+    state.avatar = btn.dataset.avatar;
+  });
+});
+
+function selectGroup(g) {
+  state.group = g;
+  document.querySelectorAll('.start-btn')[0].style.background = g === 'low' ? '#4CAF50' : '#2196F3';
+}
+
+function startLearning() {
+  state.name = document.getElementById('studentName').value.trim() || '同學';
+  localStorage.setItem('zhangqian', JSON.stringify(state));
+  state.currentSlide = 0;
+  renderSlide();
+  goTo('slides');
+}
+
+// ========== SLIDES ==========
+function renderSlide() {
+  const s = slides[state.currentSlide];
+  document.getElementById('slideContent').innerHTML = `
+    <div class="slide-img">${s.emoji}</div>
+    <h2 class="slide-title">${s.title}</h2>
+    <p class="slide-body">${s.body}</p>
+  `;
+  document.getElementById('slideProgress').style.width = ((state.currentSlide + 1) / slides.length * 100) + '%';
+  document.getElementById('slidePrev').classList.toggle('disabled', state.currentSlide === 0);
+  document.getElementById('slideNext').classList.toggle('disabled', state.currentSlide === slides.length - 1);
+  if (state.currentSlide === slides.length - 1) {
+    document.getElementById('slideNext').style.display = 'none';
+  } else {
+    document.getElementById('slideNext').style.display = '';
+  }
+}
+
+function nextSlide() {
+  if (state.currentSlide < slides.length - 1) {
+    state.currentSlide++;
+    renderSlide();
+  }
+}
+function prevSlide() {
+  if (state.currentSlide > 0) {
+    state.currentSlide--;
+    renderSlide();
+  }
+}
+
+// ========== GAMES ==========
+function startGame(type) {
+  if (type === 'sort') { renderSortGame(); goTo('sortGame'); }
+  else if (type === 'memory') { renderMemoryGame(); goTo('memoryGame'); }
+  else if (type === 'route') { renderRouteGame(); goTo('routeGame'); }
+}
+
+// SORT GAME
+let sortItems = [];
+function renderSortGame() {
+  const all = shuffle([...chinaItems.map(i=>({i,t:'china'})), ...westItems.map(i=>({i,t:'west'}))]);
+  sortItems = all.map(a => a.i);
+  const container = document.getElementById('sortItems');
+  container.innerHTML = all.map((item, idx) => `
+    <div class="drag-item" draggable="true" data-item="${item.i}" data-type="${item.t}" ondragstart="dragStart(event)">${item.i}</div>
+  `).join('');
+  document.getElementById('dropChina').innerHTML = '🇨🇳 中國';
+  document.getElementById('dropWest').innerHTML = '🌏 西域';
+  document.getElementById('dropChina').className = 'drop-zone';
+  document.getElementById('dropWest').className = 'drop-zone';
+}
+
+function dragStart(e) {
+  e.dataTransfer.setData('item', e.target.dataset.item);
+  e.dataTransfer.setData('type', e.target.dataset.type);
+}
+
+function allowDrop(e) { e.preventDefault(); }
+function enterDrop(e) { e.target.classList.add('highlight'); }
+function leaveDrop(e) { e.target.classList.remove('highlight'); }
+
+function drop(e, zone) {
+  e.preventDefault();
+  const item = e.dataTransfer.getData('item');
+  const type = e.dataTransfer.getData('type');
+  const zoneEl = e.target;
+  zoneEl.classList.remove('highlight');
+  
+  const correct = (zone === 'china' && type === 'china') || (zone === 'west' && type === 'west');
+  if (correct) {
+    zoneEl.classList.add('correct');
+    const label = zone === 'china' ? '🇨🇳 中國' : '🌏 西域';
+    zoneEl.innerHTML = `<span style="font-size:1.5em">${item}</span><br><small>${label}</small>`;
+    const dragEl = document.querySelector(`[data-item="${item}"]`);
+    if (dragEl) dragEl.style.display = 'none';
+    speak(correct ? '做得好！' : '再試一次');
+    showConfetti(10);
+  } else {
+    zoneEl.classList.add('wrong');
+    speak('再試一次');
+    setTimeout(() => zoneEl.classList.remove('wrong'), 500);
+  }
+}
+
+// MEMORY GAME
+let memoryCards = [];
+let flipped = [];
+let memoryMovesCount = 0;
+
+function renderMemoryGame() {
+  const pairs = [
+    ['🍇葡萄','🌏西域'],['🧵絲綢','🇨🇳中國'],['🐴馬','🌏西域'],
+    ['🍵茶葉','🇨🇳中國'],['🏺瓷器','🇨🇳中國'],['🌰石榴','🌏西域']
+  ];
+  memoryCards = shuffle([...pairs, ...pairs]);
+  flipped = [];
+  memoryMovesCount = 0;
+  document.getElementById('memoryMoves').textContent = '0';
+  
+  const board = document.getElementById('memoryBoard');
+  board.innerHTML = memoryCards.map((pair, i) => `
+    <div class="memory-card" data-idx="${i}" onclick="flipCard(${i})">❓</div>
+  `).join('');
+}
+
+function flipCard(idx) {
+  const cards = document.querySelectorAll('.memory-card');
+  const card = cards[idx];
+  if (card.classList.contains('flipped') || card.classList.contains('matched')) return;
+  
+  const [emoji, label] = memoryCards[idx];
+  card.textContent = emoji;
+  card.classList.add('flipped');
+  flipped.push(idx);
+  
+  if (flipped.length === 2) {
+    memoryMovesCount++;
+    document.getElementById('memoryMoves').textContent = memoryMovesCount;
+    const [i1, i2] = flipped;
+    if (memoryCards[i1][0] === memoryCards[i2][0]) {
+      cards[i1].classList.add('matched');
+      cards[i2].classList.add('matched');
+      speak('配對成功！');
+      showConfetti(10);
+      flipped = [];
+    } else {
+      setTimeout(() => {
+        cards[i1].textContent = '❓';
+        cards[i1].classList.remove('flipped');
+        cards[i2].textContent = '❓';
+        cards[i2].classList.remove('flipped');
+        flipped = [];
+      }, 1000);
+    }
+  }
+}
+
+// ROUTE GAME
+let routeCollected = [];
+const routeCities = [
+  {name:'長安',emoji:'🏛️',x:10,y:50},
+  {name:'蘭州',emoji:'🏔️',x:30,y:30},
+  {name:'敦煌',emoji:'🏜️',x:50,y:60},
+  {name:'新疆',emoji:'🌵',x:70,y:40},
+  {name:'西域',emoji:'👑',x:90,y:50}
+];
+
+function renderRouteGame() {
+  routeCollected = [];
+  document.getElementById('routeCollected').textContent = '';
+  const map = document.getElementById('routeMap');
+  map.innerHTML = routeCities.map((c, i) => `
+    <div class="route-city" style="left:${c.x}%;top:${c.y}%;" onclick="visitCity(${i})" id="city${i}">${c.emoji}<br><small style="font-size:0.5em">${c.name}</small></div>
+  `).join('');
+}
+
+function visitCity(idx) {
+  const city = routeCities[idx];
+  const el = document.getElementById('city' + idx);
+  if (el.classList.contains('visited')) { speak('去過了！'); return; }
+  el.classList.add('visited');
+  const items = ['🍇','🧵','🐴','🍵','🏺'];
+  const item = items[idx % items.length];
+  routeCollected.push(item);
+  document.getElementById('routeCollected').textContent = routeCollected.join(' ');
+  speak('到達' + city.name + '！');
+  showConfetti(8);
+}
+
+// ========== QUIZ ==========
+function startQuiz() {
+  const quiz = state.group === 'low' ? quizLow : quizHigh;
+  state.quiz = quiz;
+  state.quizIndex = 0;
+  state.score = 0;
+  renderQuiz();
+  goTo('quiz');
+}
+
+function renderQuiz() {
+  const q = state.quiz[state.quizIndex];
+  document.getElementById('quizProgress').textContent = `題目 ${state.quizIndex + 1}/${state.quiz.length}`;
+  document.getElementById('quizQuestion').textContent = q.q;
+  document.getElementById('quizOptions').innerHTML = q.opts.map((opt, i) => `
+    <button class="quiz-opt" onclick="answerQuiz(${i})">${opt}</button>
+  `).join('');
+}
+
+function answerQuiz(idx) {
+  const q = state.quiz[state.quizIndex];
+  const opts = document.querySelectorAll('.quiz-opt');
+  opts.forEach(o => o.style.pointerEvents = 'none');
+  
+  if (idx === q.ans) {
+    opts[idx].classList.add('correct');
+    state.score++;
+    speak('做得好！');
+    showConfetti(20);
+  } else {
+    opts[idx].classList.add('wrong');
+    speak('再試一次');
+  }
+  
+  setTimeout(() => {
+    state.quizIndex++;
+    if (state.quizIndex >= state.quiz.length) {
+      showDashboard();
+    } else {
+      renderQuiz();
+    }
+  }, 1200);
+}
+
+// ========== DASHBOARD ==========
+function showDashboard() {
+  const pct = Math.round((state.score / state.quiz.length) * 100);
+  const stars = pct >= 80 ? '⭐⭐⭐⭐⭐' : pct >= 60 ? '⭐⭐⭐⭐' : pct >= 40 ? '⭐⭐⭐' : '⭐⭐';
+  const cert = pct >= 80 ? (state.group === 'low' ? '認物小達人' : '分類小大師') :
+               pct >= 60 ? (state.group === 'low' ? '快樂探索家' : '優秀探險隊員') :
+               (state.group === 'low' ? '勇敢小使者' : '努力小先鋒');
+  
+  document.getElementById('dashAvatar').textContent = state.avatar;
+  document.getElementById('dashName').textContent = state.name + '，你好棒！';
+  document.getElementById('dashScore').textContent = pct + '%';
+  document.getElementById('dashStars').textContent = stars;
+  document.getElementById('certTitle').textContent = '🥇 ' + cert;
+  document.getElementById('dashCert').textContent = state.group === 'low' ? 
+    '你認識了好多絲路上的新朋友！' : '你成功幫商隊整理了行李！';
+  
+  goTo('dashboard');
+  showConfetti(50);
+  speak('恭喜你完成學習！');
+}
+
+function printCert() {
+  const pct = Math.round((state.score / state.quiz.length) * 100);
+  const cert = pct >= 80 ? (state.group === 'low' ? '認物小達人' : '分類小大師') :
+               pct >= 60 ? (state.group === 'low' ? '快樂探索家' : '優秀探險隊員') :
+               (state.group === 'low' ? '勇敢小使者' : '努力小先鋒');
+  const certEl = document.createElement('div');
+  certEl.style.cssText = 'position:fixed;top:0;left:0;width:210mm;height:297mm;background:#fff;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px;font-family:Microsoft JhengHei;';
+  certEl.innerHTML = `
+    <div style="text-align:center;border:8px solid gold;padding:40px;width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;">
+      <div style="font-size:4em;">🏆</div>
+      <h1 style="font-size:2.5em;color:#b8860b;margin:20px 0;">張騫出使西域</h1>
+      <h2 style="font-size:2em;color:#333;">${cert}</h2>
+      <p style="font-size:1.5em;margin:30px 0;">頒發給：${state.name}</p>
+      <p style="font-size:1.2em;color:#666;">你完成了${state.group === 'low' ? '長安小使者' : '絲路小先鋒'}的學習！</p>
+      <p style="font-size:1.2em;color:#888;margin-top:40px;">日期：${new Date().toLocaleDateString('zh-HK')}</p>
+    </div>
+  `;
+  document.body.appendChild(certEl);
+  window.print();
+  setTimeout(() => certEl.remove(), 100);
+}
+
+// ========== EFFECTS ==========
+function showConfetti(count) {
+  const colors = ['#f44336','#2196F3','#4CAF50','#FF9800','#9C27B0','#FFD700'];
+  for (let i = 0; i < count; i++) {
+    const c = document.createElement('div');
+    c.className = 'confetti';
+    c.style.left = Math.random() * 100 + 'vw';
+    c.style.background = colors[Math.floor(Math.random() * colors.length)];
+    c.style.animationDuration = (2 + Math.random() * 2) + 's';
+    document.body.appendChild(c);
+    setTimeout(() => c.remove(), 4000);
+  }
+}
+
+function speak(text) {
+  if ('speechSynthesis' in window) {
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'zh-Hant';
+    u.rate = 0.9;
+    speechSynthesis.speak(u);
+  }
+}
+
+function speakCurrent() {
+  const page = document.querySelector('.page.active').id;
+  if (page === 'slides') {
+    const s = slides[state.currentSlide];
+    speak(s.title + '。' + s.body);
+  } else if (page === 'quiz') {
+    const q = state.quiz[state.quizIndex];
+    speak(q.q);
+  }
+}
+
+function showToast(text) {
+  const t = document.createElement('div');
+  t.className = 'toast';
+  t.textContent = text;
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 2000);
+}
+
+// ========== UTILS ==========
+function shuffle(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+// Intercept quiz button from games page
+document.querySelectorAll('.nav-btn').forEach(btn => {
+  if (btn.textContent.includes('去測驗')) {
+    btn.addEventListener('click', startQuiz);
+  }
+});
+</script>
+</body>
+</html>
